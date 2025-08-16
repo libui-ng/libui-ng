@@ -104,7 +104,7 @@ jobs:
         os: [windows-latest]
         arch: [x64]
         # only support static
-        libtype: [static, shared]
+        libtype: [static]
         # debug, debugoptimized, release
         buildtype: [release]
     runs-on: ${{ matrix.os }}
