@@ -3,7 +3,8 @@
 
 #define windowClass L"libui_uiWindowClass"
 
-struct uiWindow {
+struct uiWindow
+{
 	uiWindowsControl c;
 	HWND hwnd;
 	HMENU menubar;
@@ -66,7 +67,7 @@ static void windowRelayout(uiWindow *w)
 	y += my;
 	width -= 2 * mx;
 	height -= 2 * my;
-	child = (HWND) uiControlHandle(w->child);
+	child = (HWND)uiControlHandle(w->child);
 	uiWindowsEnsureMoveWindowDuringResize(child, x, y, width, height);
 }
 
@@ -74,23 +75,25 @@ static LRESULT CALLBACK windowWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARA
 {
 	LONG_PTR ww;
 	uiWindow *w;
-	CREATESTRUCTW *cs = (CREATESTRUCTW *) lParam;
-	WINDOWPOS *wp = (WINDOWPOS *) lParam;
-	MINMAXINFO *mmi = (MINMAXINFO *) lParam;
+	CREATESTRUCTW *cs = (CREATESTRUCTW *)lParam;
+	WINDOWPOS *wp = (WINDOWPOS *)lParam;
+	MINMAXINFO *mmi = (MINMAXINFO *)lParam;
 	int width, height;
 	LRESULT lResult;
 
 	ww = GetWindowLongPtrW(hwnd, GWLP_USERDATA);
-	if (ww == 0) {
+	if (ww == 0)
+	{
 		if (uMsg == WM_CREATE)
-			SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG_PTR) (cs->lpCreateParams));
+			SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG_PTR)(cs->lpCreateParams));
 		// fall through to DefWindowProc() anyway
 		return DefWindowProcW(hwnd, uMsg, wParam, lParam);
 	}
-	w = uiWindow((void *) ww);
+	w = uiWindow((void *)ww);
 	if (handleParentMessages(hwnd, uMsg, wParam, lParam, &lResult) != FALSE)
 		return lResult;
-	switch (uMsg) {
+	switch (uMsg)
+	{
 	case WM_COMMAND:
 		// not a menu
 		if (lParam != 0)
@@ -108,7 +111,7 @@ static LRESULT CALLBACK windowWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARA
 				(*(w->onPositionChanged))(w, w->onPositionChangedData);
 		if ((wp->flags & SWP_NOSIZE) != 0)
 			break;
-		if (w->onContentSizeChanged != NULL)		// TODO figure out why this is happening too early
+		if (w->onContentSizeChanged != NULL) // TODO figure out why this is happening too early
 			if (!w->changingSize)
 				(*(w->onContentSizeChanged))(w, w->onContentSizeChangedData);
 		windowRelayout(w);
@@ -132,7 +135,7 @@ static LRESULT CALLBACK windowWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARA
 	case WM_CLOSE:
 		if ((*(w->onClosing))(w, w->onClosingData))
 			uiControlDestroy(uiControl(w));
-		return 0;		// we destroyed it already
+		return 0; // we destroyed it already
 	}
 	return DefWindowProcW(hwnd, uMsg, wParam, lParam);
 }
@@ -141,13 +144,13 @@ ATOM registerWindowClass(HICON hDefaultIcon, HCURSOR hDefaultCursor)
 {
 	WNDCLASSW wc;
 
-	ZeroMemory(&wc, sizeof (WNDCLASSW));
+	ZeroMemory(&wc, sizeof(WNDCLASSW));
 	wc.lpszClassName = windowClass;
 	wc.lpfnWndProc = windowWndProc;
 	wc.hInstance = hInstance;
 	wc.hIcon = hDefaultIcon;
 	wc.hCursor = hDefaultCursor;
-	wc.hbrBackground = (HBRUSH) (COLOR_BTNFACE + 1);
+	wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
 	return RegisterClassW(&wc);
 }
 
@@ -181,7 +184,8 @@ static void uiWindowDestroy(uiControl *c)
 	// first hide ourselves
 	ShowWindow(w->hwnd, SW_HIDE);
 	// now destroy the child
-	if (w->child != NULL) {
+	if (w->child != NULL)
+	{
 		uiControlSetParent(w->child, NULL);
 		uiControlDestroy(w->child);
 	}
@@ -196,7 +200,7 @@ static void uiWindowDestroy(uiControl *c)
 
 uiWindowsControlDefaultHandle(uiWindow)
 
-uiControl *uiWindowParent(uiControl *c)
+	uiControl *uiWindowParent(uiControl *c)
 {
 	return NULL;
 }
@@ -226,7 +230,8 @@ static void uiWindowShow(uiControl *c)
 	w->visible = 1;
 	// just in case the window's minimum size wasn't recalculated already
 	ensureMinimumWindowSize(w);
-	if (w->shownOnce) {
+	if (w->shownOnce)
+	{
 		ShowWindow(w->hwnd, SW_SHOW);
 		return;
 	}
@@ -248,14 +253,14 @@ static void uiWindowHide(uiControl *c)
 
 // TODO we don't want the window to be disabled completely; that would prevent it from being moved! ...would it?
 uiWindowsControlDefaultEnabled(uiWindow)
-uiWindowsControlDefaultEnable(uiWindow)
-uiWindowsControlDefaultDisable(uiWindow)
-// TODO we need to do something about undocumented fields in the OS control types
-uiWindowsControlDefaultSyncEnableState(uiWindow)
-// TODO
-uiWindowsControlDefaultSetParentHWND(uiWindow)
+	uiWindowsControlDefaultEnable(uiWindow)
+		uiWindowsControlDefaultDisable(uiWindow)
+	// TODO we need to do something about undocumented fields in the OS control types
+	uiWindowsControlDefaultSyncEnableState(uiWindow)
+	// TODO
+	uiWindowsControlDefaultSetParentHWND(uiWindow)
 
-static void uiWindowMinimumSize(uiWindowsControl *c, int *width, int *height)
+		static void uiWindowMinimumSize(uiWindowsControl *c, int *width, int *height)
 {
 	uiWindow *w = uiWindow(c);
 	int mx, my;
@@ -273,7 +278,8 @@ static void uiWindowMinimumSizeChanged(uiWindowsControl *c)
 {
 	uiWindow *w = uiWindow(c);
 
-	if (uiWindowsControlTooSmall(uiWindowsControl(w))) {
+	if (uiWindowsControlTooSmall(uiWindowsControl(w)))
+	{
 		// TODO figure out what to do with this function
 		// maybe split it into two so WM_GETMINMAXINFO can use it?
 		ensureMinimumWindowSize(w);
@@ -293,7 +299,7 @@ static void uiWindowLayoutRect(uiWindowsControl *c, RECT *r)
 
 uiWindowsControlDefaultAssignControlIDZOrder(uiWindow)
 
-static void uiWindowChildVisibilityChanged(uiWindowsControl *c)
+	static void uiWindowChildVisibilityChanged(uiWindowsControl *c)
 {
 	// TODO eliminate the redundancy
 	uiWindowsControlMinimumSizeChanged(c);
@@ -302,6 +308,29 @@ static void uiWindowChildVisibilityChanged(uiWindowsControl *c)
 char *uiWindowTitle(uiWindow *w)
 {
 	return uiWindowsWindowText(w->hwnd);
+}
+
+SetIconErrorCode uiWindowSetIcon(uiWindow *w, const char *iconFilePath)
+{
+	if (w->hwnd == NULL)
+	{
+		return WINDOW_NOT_FOUND;
+	}
+	size_t size = strlen(iconFilePath) + 1;
+	wchar_t *iconPath = static_cast<wchar_t *>(malloc(size * sizeof(wchar_t)));
+	mbstowcs(iconPath, iconFilePath, size);
+	HICON hIcon = static_cast<HICON>(LoadImageW(NULL, iconPath, IMAGE_ICON, 0, 0, LR_LOADFROMFILE));
+	if (hIcon == NULL)
+	{
+		free(iconPath);
+		return ICON_NOT_FOUND;
+	}
+	// Set the application icon
+	SendMessageW(w->hwnd, WM_SETICON, ICON_BIG, (LPARAM)hIcon);
+	// Cleanup
+	free(iconPath);
+	DestroyIcon(hIcon);
+	return OK;
 }
 
 void uiWindowSetTitle(uiWindow *w, const char *title)
@@ -318,9 +347,10 @@ static void windowMonitorRect(HWND hwnd, RECT *r)
 	MONITORINFO mi;
 
 	monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY);
-	ZeroMemory(&mi, sizeof (MONITORINFO));
-	mi.cbSize = sizeof (MONITORINFO);
-	if (GetMonitorInfoW(monitor, &mi) == 0) {
+	ZeroMemory(&mi, sizeof(MONITORINFO));
+	mi.cbSize = sizeof(MONITORINFO);
+	if (GetMonitorInfoW(monitor, &mi) == 0)
+	{
 		logLastError(L"error getting window monitor rect");
 		// default to SM_CXSCREEN x SM_CYSCREEN to be safe
 		r->left = 0;
@@ -389,26 +419,29 @@ void uiWindowSetFullscreen(uiWindow *w, int fullscreen)
 		return;
 	w->fullscreen = fullscreen;
 	w->changingSize = TRUE;
-	if (w->fullscreen) {
-		ZeroMemory(&(w->fsPrevPlacement), sizeof (WINDOWPLACEMENT));
-		w->fsPrevPlacement.length = sizeof (WINDOWPLACEMENT);
+	if (w->fullscreen)
+	{
+		ZeroMemory(&(w->fsPrevPlacement), sizeof(WINDOWPLACEMENT));
+		w->fsPrevPlacement.length = sizeof(WINDOWPLACEMENT);
 		if (GetWindowPlacement(w->hwnd, &(w->fsPrevPlacement)) == 0)
 			logLastError(L"error getting old window placement");
 		windowMonitorRect(w->hwnd, &r);
 		setStyle(w->hwnd, getStyle(w->hwnd) & ~WS_OVERLAPPEDWINDOW);
 		if (SetWindowPos(w->hwnd, HWND_TOP,
-			r.left, r.top,
-			r.right - r.left, r.bottom - r.top,
-			SWP_FRAMECHANGED | SWP_NOOWNERZORDER) == 0)
+						 r.left, r.top,
+						 r.right - r.left, r.bottom - r.top,
+						 SWP_FRAMECHANGED | SWP_NOOWNERZORDER) == 0)
 			logLastError(L"error making window fullscreen");
-	} else {
-		if (!w->borderless)		// keep borderless until that is turned off
+	}
+	else
+	{
+		if (!w->borderless) // keep borderless until that is turned off
 			setStyle(w->hwnd, getStyle(w->hwnd) | WS_OVERLAPPEDWINDOW);
 		if (SetWindowPlacement(w->hwnd, &(w->fsPrevPlacement)) == 0)
 			logLastError(L"error leaving fullscreen");
 		if (SetWindowPos(w->hwnd, NULL,
-			0, 0, 0, 0,
-			SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOSIZE | SWP_NOZORDER) == 0)
+						 0, 0, 0, 0,
+						 SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOSIZE | SWP_NOZORDER) == 0)
 			logLastError(L"error restoring window border after fullscreen");
 	}
 	w->changingSize = FALSE;
@@ -449,19 +482,20 @@ void uiWindowSetBorderless(uiWindow *w, int borderless)
 	w->borderless = borderless;
 	if (w->borderless)
 		setStyle(w->hwnd, getStyle(w->hwnd) & ~WS_OVERLAPPEDWINDOW);
-	else
-		if (!w->fullscreen)		// keep borderless until leaving fullscreen
-			setStyle(w->hwnd, getStyle(w->hwnd) | WS_OVERLAPPEDWINDOW);
+	else if (!w->fullscreen) // keep borderless until leaving fullscreen
+		setStyle(w->hwnd, getStyle(w->hwnd) | WS_OVERLAPPEDWINDOW);
 }
 
 void uiWindowSetChild(uiWindow *w, uiControl *child)
 {
-	if (w->child != NULL) {
+	if (w->child != NULL)
+	{
 		uiControlSetParent(w->child, NULL);
 		uiWindowsControlSetParentHWND(uiWindowsControl(w->child), NULL);
 	}
 	w->child = child;
-	if (w->child != NULL) {
+	if (w->child != NULL)
+	{
 		uiControlSetParent(w->child, uiControl(w));
 		uiWindowsControlSetParentHWND(uiWindowsControl(w->child), w->hwnd);
 		uiWindowsControlAssignSoleControlIDZOrder(uiWindowsControl(w->child));
@@ -488,9 +522,12 @@ int uiWindowResizeable(uiWindow *w)
 void uiWindowSetResizeable(uiWindow *w, int resizeable)
 {
 	w->resizeable = resizeable;
-	if (w->resizeable) {
+	if (w->resizeable)
+	{
 		setStyle(w->hwnd, getStyle(w->hwnd) | WS_THICKFRAME | WS_MAXIMIZEBOX);
-	} else {
+	}
+	else
+	{
 		setStyle(w->hwnd, getStyle(w->hwnd) & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX);
 	}
 }
@@ -507,12 +544,13 @@ static void setClientSize(uiWindow *w, int width, int height, BOOL hasMenubar, D
 	window.bottom = height;
 	if (AdjustWindowRectEx(&window, style, hasMenubar, exstyle) == 0)
 		logLastError(L"error getting real window coordinates");
-	if (hasMenubar) {
+	if (hasMenubar)
+	{
 		RECT temp;
 
 		temp = window;
-		temp.bottom = 0x7FFF;		// infinite height
-		SendMessageW(w->hwnd, WM_NCCALCSIZE, (WPARAM) FALSE, (LPARAM) (&temp));
+		temp.bottom = 0x7FFF; // infinite height
+		SendMessageW(w->hwnd, WM_NCCALCSIZE, (WPARAM)FALSE, (LPARAM)(&temp));
 		window.bottom += temp.top;
 	}
 	if (SetWindowPos(w->hwnd, NULL, 0, 0, window.right - window.left, window.bottom - window.top, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOZORDER) == 0)
@@ -538,19 +576,20 @@ uiWindow *uiNewWindow(const char *title, int width, int height, int hasMenubar)
 
 	wtitle = toUTF16(title);
 	w->hwnd = CreateWindowExW(exstyle,
-		windowClass, wtitle,
-		style,
-		CW_USEDEFAULT, CW_USEDEFAULT,
-		// use the raw width and height for now
-		// this will get CW_USEDEFAULT (hopefully) predicting well
-		// even if it doesn't, we're adjusting it later
-		width, height,
-		NULL, NULL, hInstance, w);
+							  windowClass, wtitle,
+							  style,
+							  CW_USEDEFAULT, CW_USEDEFAULT,
+							  // use the raw width and height for now
+							  // this will get CW_USEDEFAULT (hopefully) predicting well
+							  // even if it doesn't, we're adjusting it later
+							  width, height,
+							  NULL, NULL, hInstance, w);
 	if (w->hwnd == NULL)
 		logLastError(L"error creating window");
 	uiprivFree(wtitle);
 
-	if (hasMenubar) {
+	if (hasMenubar)
+	{
 		w->menubar = makeMenubar();
 		if (SetMenu(w->hwnd, w->menubar) == 0)
 			logLastError(L"error giving menu to window");
@@ -576,9 +615,9 @@ void ensureMinimumWindowSize(uiWindow *w)
 
 	uiWindowsControlMinimumSize(uiWindowsControl(w), &width, &height);
 	uiWindowsEnsureGetClientRect(w->hwnd, &r);
-	if (width < (r.right - r.left))		// preserve width if larger
+	if (width < (r.right - r.left)) // preserve width if larger
 		width = r.right - r.left;
-	if (height < (r.bottom - r.top))		// preserve height if larger
+	if (height < (r.bottom - r.top)) // preserve height if larger
 		height = r.bottom - r.top;
 	clientSizeToWindowSize(w->hwnd, &width, &height, w->hasMenubar);
 	if (SetWindowPos(w->hwnd, NULL, 0, 0, width, height, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOZORDER) == 0)
@@ -587,7 +626,8 @@ void ensureMinimumWindowSize(uiWindow *w)
 
 void disableAllWindowsExcept(uiWindow *which)
 {
-	for (auto &w : windows) {
+	for (auto &w : windows)
+	{
 		if (w.first == which)
 			continue;
 		EnableWindow(w.first->hwnd, FALSE);
@@ -596,7 +636,8 @@ void disableAllWindowsExcept(uiWindow *which)
 
 void enableAllWindowsExcept(uiWindow *which)
 {
-	for (auto &w : windows) {
+	for (auto &w : windows)
+	{
 		if (w.first == which)
 			continue;
 		if (!uiControlEnabled(uiControl(w.first)))

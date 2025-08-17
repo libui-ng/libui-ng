@@ -1,7 +1,8 @@
 // 11 june 2015
 #include "uipriv_unix.h"
 
-struct uiWindow {
+struct uiWindow
+{
 	uiUnixControl c;
 
 	GtkWidget *widget;
@@ -58,7 +59,8 @@ static void onSizeAllocate(GtkWidget *widget, GdkRectangle *allocation, gpointer
 
 	// Ignore spurious size-allocate events
 	uiWindowContentSize(w, &width, &height);
-	if (width != w->cachedWidth || height != w->cachedHeight) {
+	if (width != w->cachedWidth || height != w->cachedHeight)
+	{
 		w->cachedWidth = width;
 		w->cachedHeight = height;
 		if (!w->changingSize)
@@ -93,7 +95,8 @@ static gboolean onConfigure(GtkWidget *win, GdkEvent *e, gpointer data)
 
 	// Ignore resize events
 	uiWindowPosition(w, &x, &y);
-	if (x != w->cachedPosX || y != w->cachedPosY) {
+	if (x != w->cachedPosX || y != w->cachedPosY)
+	{
 		w->cachedPosX = x;
 		w->cachedPosY = y;
 		if (!w->changingPosition)
@@ -128,7 +131,8 @@ static void uiWindowDestroy(uiControl *c)
 	// first hide ourselves
 	gtk_widget_hide(w->widget);
 	// now destroy the child
-	if (w->child != NULL) {
+	if (w->child != NULL)
+	{
 		uiControlSetParent(w->child, NULL);
 		uiUnixControlSetContainer(uiUnixControl(w->child), w->childHolderContainer, TRUE);
 		uiControlDestroy(w->child);
@@ -146,7 +150,7 @@ static void uiWindowDestroy(uiControl *c)
 
 uiUnixControlDefaultHandle(uiWindow)
 
-uiControl *uiWindowParent(uiControl *c)
+	uiControl *uiWindowParent(uiControl *c)
 {
 	return NULL;
 }
@@ -163,7 +167,7 @@ static int uiWindowToplevel(uiControl *c)
 
 uiUnixControlDefaultVisible(uiWindow)
 
-static void uiWindowShow(uiControl *c)
+	static void uiWindowShow(uiControl *c)
 {
 	uiWindow *w = uiWindow(c);
 
@@ -174,13 +178,13 @@ static void uiWindowShow(uiControl *c)
 }
 
 uiUnixControlDefaultHide(uiWindow)
-uiUnixControlDefaultEnabled(uiWindow)
-uiUnixControlDefaultEnable(uiWindow)
-uiUnixControlDefaultDisable(uiWindow)
-// TODO?
-uiUnixControlDefaultSetContainer(uiWindow)
+	uiUnixControlDefaultEnabled(uiWindow)
+		uiUnixControlDefaultEnable(uiWindow)
+			uiUnixControlDefaultDisable(uiWindow)
+	// TODO?
+	uiUnixControlDefaultSetContainer(uiWindow)
 
-char *uiWindowTitle(uiWindow *w)
+		char *uiWindowTitle(uiWindow *w)
 {
 	return uiUnixStrdupText(gtk_window_get_title(w->window));
 }
@@ -188,6 +192,24 @@ char *uiWindowTitle(uiWindow *w)
 void uiWindowSetTitle(uiWindow *w, const char *title)
 {
 	gtk_window_set_title(w->window, title);
+}
+
+SetIconErrorCode uiWindowSetIcon(uiWindow *w, const char *iconFilePath)
+{
+	GtkWidget *window = (GtkWidget *)w->widget;
+	if (window == NULL)
+	{
+		return WINDOW_NOT_FOUND;
+	}
+	GdkPixbuf *pixbuf = gdk_pixbuf_new_from_file(iconFilePath, NULL);
+	if (pixbuf == NULL)
+	{
+		return ICON_NOT_FOUND;
+	}
+	GtkWindow *gtkWindow = GTK_WINDOW(window);
+	gtk_window_set_icon(GTK_WINDOW(gtkWindow), pixbuf);
+	g_object_unref(pixbuf);
+	return OK;
 }
 
 void uiWindowPosition(uiWindow *w, int *x, int *y)
@@ -287,12 +309,14 @@ void uiWindowSetBorderless(uiWindow *w, int borderless)
 // TODO save and restore expands and aligns
 void uiWindowSetChild(uiWindow *w, uiControl *child)
 {
-	if (w->child != NULL) {
+	if (w->child != NULL)
+	{
 		uiControlSetParent(w->child, NULL);
 		uiUnixControlSetContainer(uiUnixControl(w->child), w->childHolderContainer, TRUE);
 	}
 	w->child = child;
-	if (w->child != NULL) {
+	if (w->child != NULL)
+	{
 		uiControlSetParent(w->child, uiControl(w));
 		uiUnixControlSetContainer(uiUnixControl(w->child), w->childHolderContainer, FALSE);
 	}
@@ -320,7 +344,8 @@ void uiWindowSetResizeable(uiWindow *w, int resizeable)
 	// calling gtk_window_set_resizable(w->window, 0) will cause the window to resize to default size
 	// (default is smallest size here because we're using gtk_window_resize() when creating the window)
 	// to prevent this we call gtk_window_set_default_size() on the current window size so that it doesn't resize
-	if (resizeable == 0) {
+	if (resizeable == 0)
+	{
 		gint width, height;
 		gtk_window_get_size(w->window, &width, &height);
 		gtk_window_set_default_size(w->window, width, height);
@@ -356,7 +381,8 @@ uiWindow *uiNewWindow(const char *title, int width, int height, int hasMenubar)
 	// set the vbox as the GtkWindow child
 	gtk_container_add(w->container, w->vboxWidget);
 
-	if (hasMenubar) {
+	if (hasMenubar)
+	{
 		w->menubar = uiprivMakeMenubar(uiWindow(w));
 		gtk_container_add(w->vboxContainer, w->menubar);
 	}

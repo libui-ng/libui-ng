@@ -271,6 +271,12 @@ _UI_EXTERN int uiControlEnabledToUser(uiControl *c);
 // TODO Move this to private API? According to old/new.md this should be used by toplevel controls.
 _UI_EXTERN void uiUserBugCannotSetParentOnToplevel(const char *type);
 
+_UI_ENUM(SetIconErrorCode) {
+	OK = 0,
+	WINDOW_NOT_FOUND,
+	ICON_NOT_FOUND,
+	OS_UNSUPPORTED,
+};
 
 /**
  * A control that represents a top-level window.
@@ -312,6 +318,18 @@ _UI_EXTERN char *uiWindowTitle(uiWindow *w);
  * @memberof uiWindow
  */
 _UI_EXTERN void uiWindowSetTitle(uiWindow *w, const char *title);
+
+/**
+ * Sets the window icon.
+ *
+ * @param w uiWindow instance.
+ * @param iconFilePath Path to the icon file.\n
+ *                     A valid, `NUL` terminated UTF-8 string.\n
+ *                     Data is copied internally. Ownership is not transferred.
+ * @returns SetIconErrorCode
+ * @memberof uiWindow
+ */
+_UI_EXTERN SetIconErrorCode uiWindowSetIcon(uiWindow *w, const char *iconFilePath);
 
 /**
  * Gets the window position.
