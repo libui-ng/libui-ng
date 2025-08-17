@@ -196,8 +196,7 @@ void uiWindowSetTitle(uiWindow *w, const char *title)
 
 SetIconErrorCode uiWindowSetIcon(uiWindow *w, const char *iconFilePath)
 {
-	GtkWidget *window = (GtkWidget *)w->widget;
-	if (window == NULL)
+	if (w->window == NULL)
 	{
 		return WINDOW_NOT_FOUND;
 	}
@@ -206,7 +205,7 @@ SetIconErrorCode uiWindowSetIcon(uiWindow *w, const char *iconFilePath)
 	{
 		return ICON_NOT_FOUND;
 	}
-	GtkWindow *gtkWindow = GTK_WINDOW(window);
+	GtkWindow *gtkWindow = GTK_WINDOW(w->window);
 	gtk_window_set_icon(GTK_WINDOW(gtkWindow), pixbuf);
 	g_object_unref(pixbuf);
 	return OK;
