@@ -327,6 +327,7 @@ SetIconErrorCode uiWindowSetIcon(uiWindow *w, const char *iconFilePath)
 	}
 	// Set the application icon
 	SendMessageW(w->hwnd, WM_SETICON, ICON_BIG, (LPARAM)hIcon);
+	SendMessageW(w->hwnd, WM_SETICON, ICON_SMALL, (LPARAM)hIcon);
 	// Cleanup
 	free(iconPath);
 	DestroyIcon(hIcon);
