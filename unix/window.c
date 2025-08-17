@@ -205,8 +205,7 @@ SetIconErrorCode uiWindowSetIcon(uiWindow *w, const char *iconFilePath)
 	{
 		return ICON_NOT_FOUND;
 	}
-	GtkWindow *gtkWindow = GTK_WINDOW(w->window);
-	gtk_window_set_icon(GTK_WINDOW(gtkWindow), pixbuf);
+	gtk_window_set_icon(w->window, pixbuf);
 	g_object_unref(pixbuf);
 	return OK;
 }
