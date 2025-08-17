@@ -54,6 +54,9 @@ libui_examples = {
 	'window': {
 		'sources':		['window/main.c'],
 	},
+	'imageview-minimal': {
+		'sources':		['imageview_minimal.c'],
+	},
 }
 foreach name, args : libui_examples
 	# TODO once we upgrade to 0.49.0, add pie: true

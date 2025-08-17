@@ -169,6 +169,7 @@ libui_libui = library('ui', libui_sources,
 	objc_args: ['-Dlibui_EXPORTS'],
 	link_args: libui_libui_link_args)
 install_headers('ui.h')
+install_headers('ui_imageview.h')
 
 # TODO when the API is stable enough to be versioned, create a pkg-config file (https://mesonbuild.com/Pkgconfig-module.html) and a declare_dependency() section too
 
