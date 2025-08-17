@@ -319,24 +319,18 @@ SetIconErrorCode uiWindowSetIcon(uiWindow *w, const char *iconFilePath)
 	size_t size = strlen(iconFilePath) + 1;
 	wchar_t *iconPath = static_cast<wchar_t *>(malloc(size * sizeof(wchar_t)));
 	mbstowcs(iconPath, iconFilePath, size);
-	HICON hIconBig = static_cast<HICON>(LoadImageW(NULL, iconPath, IMAGE_ICON, 0, 0, LR_LOADFROMFILE));
-	if (hIconBig == NULL)
+	HICON hIcon = static_cast<HICON>(LoadImageW(NULL, iconPath, IMAGE_ICON, 0, 0, LR_LOADFROMFILE));
+	if (hIcon == NULL)
 	{
 		free(iconPath);
 		return ICON_NOT_FOUND;
 	}
-	HICON hIconSmall = static_cast<HICON>(LoadImageW(NULL, iconPath, IMAGE_ICON, 0, 0, LR_LOADFROMFILE));
-	if (hIconSmall == NULL)
-	{
-		free(iconPath);
-		return ICON_NOT_FOUND;
-	}
-	SendMessageW(w->hwnd, WM_SETICON, ICON_BIG, (LPARAM)hIconBig);
-	SendMessageW(w->hwnd, WM_SETICON, ICON_SMALL, (LPARAM)hIconSmall);
+	// Set the application icon
+	SendMessageW(w->hwnd, WM_SETICON, ICON_BIG, (LPARAM)hIcon);
+	SendMessageW(w->hwnd, WM_SETICON, ICON_SMALL, (LPARAM)hIcon);
 	// Cleanup
 	free(iconPath);
-	DestroyIcon(hIconBig);
-	DestroyIcon(hIconSmall);
+	DestroyIcon(hIcon);
 	return OK;
 }
 
